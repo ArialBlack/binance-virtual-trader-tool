@@ -31,7 +31,7 @@ export class BinanceWebSocketClient extends EventEmitter {
   private isIntentionallyClosed: boolean = false;
   private messageId: number = 1;
 
-  constructor(baseUrl: string = 'wss://fstream.binance.com/ws') {
+  constructor(baseUrl: string = 'wss://fstream.binance.com/market/ws') {
     super();
     this.baseUrl = baseUrl;
   }
@@ -288,7 +288,9 @@ let wsClient: BinanceWebSocketClient | null = null;
 
 export function getBinanceWebSocketClient(): BinanceWebSocketClient {
   if (!wsClient) {
-    const wsUrl = process.env.BINANCE_WS_URL || 'wss://fstream.binance.com/ws';
+    // Binance moved USDⓈ-M market streams (incl. markPrice) to /market/ws;
+    // the legacy /ws path still acks SUBSCRIBE but no longer delivers mark price ticks.
+    const wsUrl = process.env.BINANCE_WS_URL || 'wss://fstream.binance.com/market/ws';
     wsClient = new BinanceWebSocketClient(wsUrl);
     wsClient.connect();
   }
